@@ -31,7 +31,7 @@ button.p{background:var(--btn);color:#fff}
 .bar :focus-visible{outline-color:#ffc777}
 #q{flex:1 1 150px;width:auto;border:0;border-radius:23px;padding-inline:18px}.bar button{border-radius:23px}
 main{padding-block:18px 60px}
-.tools{justify-content:space-between;margin-bottom:16px}.tools select{width:auto;flex:0 1 220px}
+.tools{justify-content:space-between;margin-bottom:16px}.tools select{width:100%;text-overflow:ellipsis}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:0 1 400px}@media(max-width:600px){.tools .chips,.two{flex:1 1 100%}}
 #list{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
 article{background:var(--card);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 0 light-dark(#d9a968,#120805)}
 .top{background:var(--c);color:var(--t);padding:18px 122px 16px 18px;min-height:112px;position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px}
@@ -104,7 +104,7 @@ body{margin:0}[hidden]{display:none!important}header .t{padding-top:calc(26px + 
 </svg></header>
 <div class="bar in"><div class="row"><input id="q" type="search" placeholder="Keresés: név, ország, jegyzet" aria-label="Keresés"><button class="p" id="new">Új kávé</button></div></div>
 <main class="in"><div>
-<div class="row tools"><div class="chips" id="f" role="group" aria-label="Szűrés"><button data-f="" aria-pressed="true">Mind</button><button data-f="a" aria-pressed="false">100% Arabica</button><button data-f="b" aria-pressed="false">Keverék</button><button data-f="s" aria-pressed="false">Specialty</button><button data-f="k" aria-pressed="false">Koffeinmentes</button></div><select id="o" aria-label="Rendezés"><option value="n">Név szerint</option><option value="g">Őrlési finomság</option></select></div>
+<div class="row tools"><div class="chips" id="f" role="group" aria-label="Szűrés"><button data-f="" aria-pressed="true">Mind</button><button data-f="a" aria-pressed="false">100% Arabica</button><button data-f="b" aria-pressed="false">Keverék</button><button data-f="s" aria-pressed="false">Specialty</button><button data-f="k" aria-pressed="false">Koffeinmentes</button></div><div class="two"><select id="gy" aria-label="Szűrés gyártóra"><option value="">Minden gyártó</option></select><select id="o" aria-label="Rendezés"><option value="n">Név szerint</option><option value="g">Őrlési finomság</option></select></div></div>
 <div id="list"><div class="empty">A kávék betöltése…</div></div><footer><button id="csv" hidden>Letöltés Excelhez</button><button id="gh">Kapcsolat</button></footer></div></main>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><form id="fm" novalidate>
 <label class="w">Fantázianév<input id="nev" autocomplete="off"></label>
@@ -201,24 +201,26 @@ function chart(k){const L=logs(k);if(L.length<3)return'';const W=300,n=L.length-
  let p='';L.forEach((e,i)=>p+=i?`H${X(i).toFixed(1)}V${Y(+e.o).toFixed(1)}`:`M${X(i).toFixed(1)} ${Y(+e.o).toFixed(1)}`);
  return`<svg class="ch" viewBox="0 0 ${W} 72" role="img" aria-label="Őrlés változása"><path d="${p}" fill="none" stroke="var(--ln)" stroke-width="3" stroke-linejoin="round"/>${L.map((e,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(+e.o).toFixed(1)}" r="5" fill="var(--ln)"/>`+(i==0||i==n?`<text x="${i?(e.o==L[i-1].o?W-8:W-25):8}" y="${(Y(+e.o)+(i&&e.o!=L[i-1].o?5:-11)).toFixed(1)}" text-anchor="${i?'end':'start'}" style="fill:var(--ink);font-weight:700">${esc(num(e.o))}</text>`:'')).join('')}</svg>`}
 function last(k){const L=logs(k);if(!L.length)return'<p class="sub">Még nincs bejegyzés az őrlési naplóban.</p>';const e=L.at(-1),b=L.at(-2),d=b?+(e.o-b.o).toFixed(2):0;return`<p>${b&&d?`<b>${esc(num(b.o))} helyett ${esc(num(e.o))}</b>, ${d<0?'finomabb':'durvább'}`:`${esc(num(e.o))} beállítva`}${e.j?`. ${esc(e.j)}`:''}</p>`}
-let flt='',gid=null,opened=new Set();
+// A gyártólista mindig a felvett kávékból áll össze.
+function makers(){const m=new Map();for(const k of rows){const n=String(k.marka||'').trim();if(n)m.set(n,(m.get(n)||0)+1)}if(gy&&!m.has(gy))gy='';$('gy').innerHTML='<option value="">Minden gyártó</option>'+[...m].sort((a,b)=>a[0].localeCompare(b[0],'hu')).map(([n,c])=>`<option value="${esc(n)}">${esc(n)} (${c})</option>`).join('');$('gy').value=gy}
+let gy='',flt='',gid=null,opened=new Set();
 let db=null,rows=null,cur=null,tm,busy=false,fail='';
 try{$('o').value=localStorage.kn_o=='g'?'g':'n'}catch{}
 const view=()=>{const w=norm($('q').value).split(/\s+/).filter(Boolean),f=flt,o=$('o').value;
  return rows.filter(k=>{const h=norm([...T.map(t=>k[t]),mix(k),dat(k.porkoles),dat(k.lejarat),num(k.g2),num(k.g1),num(k.orles),k.koffeinmentes?'koffeinmentes':'',k.specialty?'specialty':'',...logs(k).map(e=>e.j)].join(' '));
- return w.every(x=>h.includes(x))&&(!f||(f=='a'?k.arabica==100:f=='b'?k.arabica>0&&k.arabica<100:f=='s'?k.specialty:k.koffeinmentes))})
+ return w.every(x=>h.includes(x))&&(!gy||String(k.marka||'').trim()===gy)&&(!f||(f=='a'?k.arabica==100:f=='b'?k.arabica>0&&k.arabica<100:f=='s'?k.specialty:k.koffeinmentes))})
  .sort((a,b)=>(o=='g'?(a.orles??1e9)-(b.orles??1e9):0)||String(a.nev).localeCompare(b.nev,'hu'))};
 const box=(l,v,u,c='')=>`<div class="${c}"><dt>${l}</dt><dd>${v==null?'–':esc(num(v))+(u?` <small>${u}</small>`:'')}</dd></div>`,dl=(l,v)=>v?`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`:'';
 function draw(){
  if(!rows){$('list').innerHTML=`<div class="empty">${esc(fail||'A kávék betöltése…')}</div>`;return}
- const v=view();$('sum').textContent=rows.length?`${rows.length} kávé, adagokkal és őrléssel`:'Adagok és őrlés egy helyen';
+ makers();const v=view();$('sum').textContent=rows.length?`${rows.length} kávé, adagokkal és őrléssel`:'Adagok és őrlés egy helyen';
  $('list').innerHTML=v.map(k=>`<article style="--c:${col(k)};--t:${ink(col(k))};--ln:${line(k)}"><div class="top"><h2>${esc(k.nev)}</h2><span>${esc([k.marka,k.szint].filter(Boolean).join(', '))}${k.koffeinmentes||k.specialty?'<br>'+[k.specialty?'Specialty':'',k.koffeinmentes?'Koffeinmentes':''].filter(Boolean).join(', '):''}</span>${bag}${em(k.marka)}</div><div class="body">
 <dl class="nums">${box('Őrlés',k.orles,'','g')}${box('Két főre',k.g2,'g')}${box('Egy főre',k.g1,'g')}</dl>
 <div class="log">${last(k)}${chart(k)}</div>
 ${k.arabica==null?'':`<div><div class="mix"><i style="width:${Math.min(100,Math.max(0,+k.arabica||0))}%"></i></div><div class="sub">${esc(mix(k))}</div></div>`}
 ${k.jegyzet?`<p class="note">${esc(k.jegyzet)}</p>`:''}
 <details data-d="${esc(k.id)}"${opened.has(k.id)?' open':''}><summary>Részletek</summary><dl class="d">${dl('Származás',k.hely)}${dl('Kiszerelés',k.kiszereles!=null&&num(k.kiszereles)+' g')}${String(k.egyeb||'').split('\n').filter(x=>x.trim()).map(x=>{const i=x.indexOf(':');return i>0?dl(x.slice(0,i),x.slice(i+1).trim()||'–'):dl('Egyéb',x)}).join('')}</dl></details>
-<div class="act"><button class="k" data-g="${esc(k.id)}" aria-label="${esc(k.nev)}, új őrlés">Új őrlés</button><button data-id="${esc(k.id)}" aria-label="${esc(k.nev)} szerkesztése">Szerkesztés</button></div></div></article>`).join('')||`<div class="empty">${rows.length?'Erre nincs találat. Próbálj rövidebb szót, vagy válaszd a „Mind” szűrőt.':'Még nincs kávé a naplóban. Az „Új kávé” gombbal veheted fel az elsőt.'}</div>`}
+<div class="act"><button class="k" data-g="${esc(k.id)}" aria-label="${esc(k.nev)}, új őrlés">Új őrlés</button><button data-id="${esc(k.id)}" aria-label="${esc(k.nev)} szerkesztése">Szerkesztés</button></div></div></article>`).join('')||`<div class="empty">${rows.length?'Erre nincs találat. Próbálj rövidebb szót, vagy válaszd a „Mind” és a „Minden gyártó” szűrőt.':'Még nincs kávé a naplóban. Az „Új kávé” gombbal veheted fel az elsőt.'}</div>`}
 function toast(m,undo){const t=$('toast'),b=t.lastElementChild;t.firstElementChild.textContent=m;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo()};t.hidden=false;clearTimeout(tm);tm=setTimeout(()=>t.hidden=true,undo?9000:3500)}
 function err(m){$('err').textContent=m;$('err').hidden=!m}
 function open(k){if(!Store.has())return conn();cur=k;$('szint').innerHTML=['',...SZ,...(k?.szint&&!SZ.includes(k.szint)?[k.szint]:[])].map(x=>`<option value="${esc(x)}">${esc(x||'Nincs megadva')}</option>`).join('');$('dt').textContent=k?'Kávé szerkesztése':'Új kávé';for(const t of T)$(t).value=k?k[t]??'':t=='marka'?'AVX':'';for(const n in N)$(n).value=k?num(k[n]):'';$('koffeinmentes').checked=!!k?.koffeinmentes;$('specialty').checked=!!k?.specialty;for(const i of document.getElementsByName('szin'))i.checked=i.value===(C[k?.egyeniSzin]?String(k.egyeniSzin):'');$('del').hidden=!k;$('del').textContent='Törlés';err('');brands();$('dlg').showModal();$('dlg').scrollTop=0}
@@ -246,7 +248,7 @@ async function glog(msg,fn){if(busy)return;busy=true;$('gs').disabled=true;gerr(
 $('gf').onsubmit=async e=>{e.preventDefault();const t=$('gv').value.trim().replace(',','.'),o=Number(t);if(!t||!(o>=0))return gerr('Az őrléshez számot írj be.');const n=ent(o,today(),$('gj').value.trim());if(await glog(`Őrlés: ${gk().nev}, ${num(o)}`,k=>addLog(k,n))){$('gd').close();toast('Beírva a naplóba')}};
 $('hist').onclick=async e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.textContent=='Törlés'){b.textContent='Biztosan?';return}await glog('Őrlési bejegyzés törlése: '+gk().nev,k=>{k.naplo=(k.naplo||[]).filter(x=>x.id!=b.dataset.x);const l=logs(k).at(-1);if(l)k.orles=l.o})};
 $('list').onclick=e=>{const g=e.target.closest('[data-g]');if(g)return grind(g.dataset.g);const b=e.target.closest('[data-id]');if(b)open(rows.find(k=>k.id==b.dataset.id))};
-$('q').oninput=()=>draw();$('f').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;flt=b.dataset.f;for(const x of $('f').children)x.setAttribute('aria-pressed',x==b);draw()};$('o').onchange=()=>{try{localStorage.kn_o=$('o').value}catch{}draw()};
+$('q').oninput=()=>draw();$('gy').onchange=()=>{gy=$('gy').value;draw()};$('f').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;flt=b.dataset.f;for(const x of $('f').children)x.setAttribute('aria-pressed',x==b);draw()};$('o').onchange=()=>{try{localStorage.kn_o=$('o').value}catch{}draw()};
 const wait=setTimeout(()=>{if(!rows){fail='A kávék még nem töltődtek be. Ellenőrizd az internetet.';draw()}},10000);
 (async()=>{db=await window.claude?.use('db')??null; db.collection('kavek').onSnapshot(s=>{clearTimeout(wait);rows=s.docs.map(d=>({...d.data(),id:d.id}));draw()},e=>{clearTimeout(wait);if(rows)toast(Store.text(e));else{fail=Store.text(e);draw()}})})();
 (async()=>{const d=await window.claude?.use('downloads');if(!d)return;$('csv').hidden=false;$('csv').onclick=async()=>{if(!rows)return;const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replaceAll('"','""')+'"'};
