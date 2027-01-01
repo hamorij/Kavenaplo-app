@@ -56,13 +56,13 @@ const proba = {
     s.mod = 'ok'; await p.click('#t4'); await p.click('#rf'); await var_(500); assert.equal(await uzenet(), 'Frissítve');
   },
   async 'gyors állítások nem villognak'(b) {
-    const { p, s } = await nyit(b); s.kes = 300; await p.click('[data-k="p0"][data-r="4"]'); await p.click('[data-ho="p1"]');
-    for (let i = 0; i < 20; i++) { assert.equal(await p.getAttribute('[data-ho="p1"]', 'aria-pressed'), 'true'); await var_(100); }
+    const { p, s } = await nyit(b); s.kes = 300; await p.click('[data-k="p0"][data-r="4"]'); await p.click('[data-ho="p1"]'); await p.click('#hqy');
+    for (let i = 0; i < 20; i++) { assert.equal(await p.locator('[data-ho="p1"]').innerText(), 'Itthon van'); await var_(100); }
     assert.equal(s.d.p0.ertekeles, 4); assert.equal(s.d.p1.itthon, true);
   },
   async 'sikertelen gyors állítás visszaáll'(b) {
-    const { p, s, uzenet } = await nyit(b); s.mod = 'nincs'; await p.click('[data-ho="p1"]'); await p.click('[data-ho="p1"]'); await p.click('[data-ho="p1"]'); await p.click('[data-k="p0"][data-r="4"]'); await var_(700);
-    assert.equal(await p.getAttribute('[data-ho="p1"]', 'aria-pressed'), 'false'); assert.equal(await p.getAttribute('[data-k="p0"][data-r="4"]', 'aria-pressed'), 'false'); assert.match(await uzenet(), /Nincs kapcsolat/);
+    const { p, s, uzenet } = await nyit(b); s.mod = 'nincs'; await p.click('[data-ho="p1"]'); await p.click('#hqy'); await p.click('[data-ho="p1"]'); await p.click('#hqy'); await p.click('[data-ho="p1"]'); await p.click('#hqy'); await p.click('[data-k="p0"][data-r="4"]'); await var_(700);
+    assert.equal(await p.locator('[data-ho="p1"]').innerText(), 'Nincs itthon'); assert.equal(await p.getAttribute('[data-k="p0"][data-r="4"]', 'aria-pressed'), 'false'); assert.match(await uzenet(), /Nincs kapcsolat/);
   },
   async 'a szerkesztő rákérdez bezárás előtt'(b) {
     const { p, nyitva } = await nyit(b); let n = 0, igen = false; p.on('dialog', d => { n++; igen ? d.accept() : d.dismiss(); });
@@ -103,6 +103,16 @@ const proba = {
     assert.ok(await lent()); await p.fill('#nev', 'X'); await p.click('#tov summary'); assert.ok(await lent()); await p.fill('#arabica', '200'); await p.click('#tov summary'); await p.click('#save');
     assert.equal(await p.locator('#arabica').isVisible(), true); assert.match(await p.locator('#err').innerText(), /0 és 100/); await p.fill('#arabica', '80'); await p.click('#save'); await var_(600);
     assert.equal(Object.values(s.d).find(k => k.nev == 'X').arabica, 80);
+  },
+  async 'itthon van: kérdez, minden méretben egyforma, a kép nem ugrik el'(b) {
+    const d = alap(); d.p13.itthon = true; const { p, s, nyitva, uzenet } = await nyit(b, d), gomb = i => p.locator(`[data-ho="${i}"]`);
+    assert.deepEqual(await p.evaluate(() => [...new Set([...document.querySelectorAll('.ho')].map(x => x.innerText))].sort()), ['Itthon van', 'Nincs itthon']);
+    await gomb('p5').click(); assert.equal(await p.locator('#hqt').innerText(), 'Biztosan itthon van?'); await p.click('#hqn'); await var_(300); assert.equal(await nyitva('#hq'), false); assert.equal(s.ment.length, 0);
+    await p.evaluate(() => { document.querySelector('#pg').scrollTop = document.querySelector('[data-a="p10"]').offsetTop - 300; }); await var_(200);
+    const y = () => p.evaluate(() => document.querySelector('[data-a="p12"]').getBoundingClientRect().top), elott = await y();
+    await gomb('p10').click(); await p.click('#hqy'); await var_(900); assert.ok(Math.abs(await y() - elott) < 3, elott + ' -> ' + await y()); assert.equal(s.d.p10.itthon, true); assert.equal(await gomb('p10').innerText(), 'Itthon van');
+    await p.click('#toast button'); await var_(700); assert.equal(s.d.p10.itthon, false); assert.equal(await gomb('p10').innerText(), 'Nincs itthon');
+    await gomb('p0').click(); await p.click('#hqy'); await var_(600); await gomb('p0').click(); assert.equal(await p.locator('#hqt').innerText(), 'Tényleg elfogyott?'); await p.click('#hqy'); await var_(600); assert.equal(s.d.p0.itthon, false); assert.match(await uzenet(), /elfogyott/);
   },
   async 'kis kijelzőn nem csúszik össze a fejléc'(b) {
     const { p } = await nyit(b, alap(), 320);

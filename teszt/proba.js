@@ -24,7 +24,7 @@ const fajlok = { 'kavek.json': Buffer.from(JSON.stringify(Object.fromEntries([..
   assert.equal(await p.locator('article').count(), 3); assert.equal(await p.locator('.mi').count(), 6); assert.equal(await p.locator('.ro').count(), 5);
   await p.locator('article').first().locator('[data-s="-1"]').click(); await p.waitForTimeout(1400);
   assert.equal(adat('p0').orles, 19); assert.equal(adat('p0').naplo.length, 2);
-  await p.locator('[data-ho="p5"]').click(); await p.waitForTimeout(500);
+  await p.locator('[data-ho="p5"]').click(); await p.click('#hqy'); await p.waitForTimeout(500);
   assert.equal(adat('p5').itthon, true); assert.equal(await p.locator('.lh').first().innerText(), 'Itthon van');
   await p.locator('article').first().getByText('Szerkesztés').click(); await p.click('#save'); await p.waitForSelector('#dlg:not([open])', { state: 'attached' });
   assert.equal(adat('p5').itthon, true);

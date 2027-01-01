@@ -37,6 +37,7 @@ Meglévő mezőt ne nevezz át és ne dobj el. A szerkesztő űrlap mentésekor 
 - `lay()`: „Itthon van” elöl, utána nagy kártya, kis kártya, egy sor, a régebbiek gyártónként csoportosítva.
 - `hold`: a kártyán közvetlenül állított kávé nem ugrik el az ujj alól.
 - Kártya: felül őrlés, adag, csillag, pörkölés és ízjegyek, a többi a „Minden adat” alatt. Az őrlés számára koppintva nyílik a napló.
+- Itthon van: minden kártyaméretben ugyanaz a feliratos gomb (`ho`), koppintásra mindig rákérdez (`#hq`), és a képernyő nem ugrik el (`draw(2,id)`).
 - Színsémák: CSS-változók `data-sema` szerint (`kn_sema`), világos vagy sötét mód `data-theme` (`kn_mod`), eszközönként. Új szín mindig változóval menjen, hogy minden sémában jó legyen.
 - Űrlap: a ritkán kellő mezők a `#tov` részben, a mentés gombjai a lent rögzített `.foot` sávban.
 - Az animációk kikapcsolnak, ha a készüléken be van állítva a mozgás csökkentése.
