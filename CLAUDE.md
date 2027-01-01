@@ -6,6 +6,7 @@ Magyar nyelvű kávénapló, főleg iPhone-ra és iPadre, a kezdőképernyőre k
 - `index.html`: a teljes app egy fájlban (CSS, HTML, sima JavaScript). Nincs build, nincs keretrendszer, nincs külső script.
 - `manifest.webmanifest`, `icon-*.png`: kezdőképernyős ikon.
 - `teszt/proba.js`: Playwright-teszt utánzott GitHub API-val. Futtatás: `node teszt/proba.js`
+- `teszt/hibak.js`: a korábban javított hibák ellenőrzése. Futtatás: `node teszt/hibak.js`
 
 ## Két repó
 - **Kavenaplo-app** (ez, nyilvános): csak kód. A `main` ágból a GitHub Pages szolgálja ki: https://hamorij.github.io/Kavenaplo-app/
@@ -28,6 +29,8 @@ Meglévő mezőt ne nevezz át és ne dobj el. A szerkesztő űrlap mentésekor 
 
 ## Fontos megoldások
 - `Store`: olvasás, mentés, ütközéskor újrapróbálás. Mindig a legfrissebb fájlt módosítja (`change`), nem írja felül az egészet.
+- A szerkesztő csak az átírt mezőket menti. `pend`: a kártyán állított, még el nem mentett őrlés (a készüléken is megmarad, `kn_orles`). `quick`/`opt`: házikó és csillag azonnali állítása.
+- `goTo`: mentés után a kávéhoz görget.
 - A kulcs (fine-grained token) csak az eszköz `localStorage`-ában van.
 - Minden adat escape-elve kerül a HTML-be (`esc`). A CSP csak az api.github.com-ot engedi.
 - Csak a `#pg` görög, a lenti menüsor rögzített. Nyitott ablaknál a háttér nem mozoghat.
