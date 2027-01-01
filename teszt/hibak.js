@@ -114,6 +114,13 @@ const proba = {
     await p.click('#toast button'); await var_(700); assert.equal(s.d.p10.itthon, false); assert.equal(await gomb('p10').innerText(), 'Nincs itthon');
     await gomb('p0').click(); await p.click('#hqy'); await var_(600); await gomb('p0').click(); assert.equal(await p.locator('#hqt').innerText(), 'Tényleg elfogyott?'); await p.click('#hqy'); await var_(600); assert.equal(s.d.p0.itthon, false); assert.match(await uzenet(), /elfogyott/);
   },
+  async 'a szöveg nem jelölhető ki, a mezőkben igen'(b) {
+    const { p } = await nyit(b), ki = () => p.evaluate(() => String(getSelection()).trim());
+    await p.locator('article h2').first().dblclick(); assert.equal(await ki(), ''); await p.keyboard.press('Control+A'); assert.equal(await ki(), '');
+    await p.click('.gn[data-g="p0"]'); await p.locator('#gt').dblclick(); assert.equal(await ki(), '');
+    await p.fill('#gj', 'próba szöveg'); await p.locator('#gj').selectText(); assert.equal(await p.evaluate(() => { const e = document.querySelector('#gj'); return e.selectionEnd - e.selectionStart; }), 12);
+    await p.keyboard.type('más'); assert.equal(await p.inputValue('#gj'), 'más');
+  },
   async 'kis kijelzőn nem csúszik össze a fejléc'(b) {
     const { p } = await nyit(b, alap(), 320);
     const r = await p.evaluate(() => { const g = document.createRange(); g.selectNodeContents(document.querySelector('h1')); return [g.getBoundingClientRect().right, document.querySelector('#brew').getBoundingClientRect().left, document.documentElement.scrollWidth]; });

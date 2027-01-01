@@ -46,5 +46,6 @@ Meglévő mezőt ne nevezz át és ne dobj el. A szerkesztő űrlap mentésekor 
 - A karamellszínű, eszpresszógépes kinézet marad az alap (mellette választható négy színséma), a csempék egyforma súlyúak.
 - Dátum ne látszódjon a kártyákon és az őrlési előzményekben.
 - Színek: koffeinmentes kék, 100% Arabica piros, keverék sárga, specialty zöld, a pörkölés szerint négy árnyalatban.
+- A szöveg ne legyen kijelölhető, csak a beviteli mezőkben.
 - Stoppert nem kér, a gépében van.
 - Nagyobb kinézeti változtatás előtt tervet szeretne látni.

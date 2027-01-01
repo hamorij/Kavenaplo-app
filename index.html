@@ -130,6 +130,8 @@ dialog.sh{width:min(520px,100vw);max-width:100vw;margin:auto auto 0;border-radiu
 body{margin:0}[hidden]{display:none!important}header .t{padding-top:calc(26px + env(safe-area-inset-top,0px))}main{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}.bar{top:0;padding-top:max(12px,env(safe-area-inset-top,0px))}
 #conn p,#conn ol{margin:10px 0}#conn ol{padding-left:22px}a{color:var(--red)}
 #hq p{margin:8px 0 18px}#hq .big{margin-top:10px}
+/* A szöveg nem jelölhető ki, csak a beviteli mezőkben. */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 /* Színsémák. A kávéfajták színei mindegyikben ugyanazok. */
 :root[data-sema=tejhab]{--bg:light-dark(#f1ebe2,#1b1816);--wall:light-dark(#ddd0bf,#4a4039);--card:light-dark(#ffffff,#2b2623);--ink:light-dark(#2b211b,#f5eee6);--soft:light-dark(#67584c,#c4b6a9);--line:light-dark(#e2d8cb,#4b433d);--tile:light-dark(#f4eee6,#393330);--sh:light-dark(#d3c6b5,#0e0c0b);--bean:#3a2c24;--on:light-dark(#3a2c24,#ffc777);--nav:light-dark(#3a2c24e8,#0e0c0be8);--navb:#76675b}
 :root[data-sema=pisztacia]{--bg:light-dark(#d5dec0,#141a10);--wall:light-dark(#a9bd83,#3d5230);--card:light-dark(#fdfef8,#232c1c);--ink:light-dark(#22301a,#f1f6e8);--soft:light-dark(#53614a,#b6c4a4);--line:light-dark(#d6dfc6,#414f35);--tile:light-dark(#e9f0da,#303c27);--sh:light-dark(#aebd92,#0a0d07);--bean:#2b3d22;--on:light-dark(#2b3d22,#ffc777);--nav:light-dark(#2b3d22e8,#0a0d07e8);--navb:#63794f}
