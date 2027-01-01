@@ -36,10 +36,13 @@ Meglévő mezőt ne nevezz át és ne dobj el. A szerkesztő űrlap mentésekor 
 - Csak a `#pg` görög, a lenti menüsor rögzített. Nyitott ablaknál a háttér nem mozoghat.
 - `lay()`: „Itthon van” elöl, utána nagy kártya, kis kártya, egy sor, a régebbiek gyártónként csoportosítva.
 - `hold`: a kártyán közvetlenül állított kávé nem ugrik el az ujj alól.
+- Kártya: felül őrlés, adag, csillag, pörkölés és ízjegyek, a többi a „Minden adat” alatt. Az őrlés számára koppintva nyílik a napló.
+- Színsémák: CSS-változók `data-sema` szerint (`kn_sema`), világos vagy sötét mód `data-theme` (`kn_mod`), eszközönként. Új szín mindig változóval menjen, hogy minden sémában jó legyen.
+- Űrlap: a ritkán kellő mezők a `#tov` részben, a mentés gombjai a lent rögzített `.foot` sávban.
 - Az animációk kikapcsolnak, ha a készüléken be van állítva a mozgás csökkentése.
 
 ## A tulajdonos kérései
-- Marad a karamellszínű, eszpresszógépes kinézet, a csempék egyforma súlyúak.
+- A karamellszínű, eszpresszógépes kinézet marad az alap (mellette választható négy színséma), a csempék egyforma súlyúak.
 - Dátum ne látszódjon a kártyákon és az őrlési előzményekben.
 - Színek: koffeinmentes kék, 100% Arabica piros, keverék sárga, specialty zöld, a pörkölés szerint négy árnyalatban.
 - Stoppert nem kér, a gépében van.
